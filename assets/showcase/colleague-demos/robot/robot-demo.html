@@ -836,13 +836,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('steps').innerHTML=chapters.map((c,i)=>`<button class="step" data-step="${i}"><span class="num">${i+1}</span>${c.title}</button>`).join('');
 $('filmstrip').innerHTML=chapters.map((c,i)=>`<button class="preview" data-step="${i}"><div class="thumb"><img src="assets/${c.file}.jpg?v=${VERSION}" alt="${c.title} preview" loading="lazy"></div><p><span>${uiIcon(c.icon)}${c.title}</span><small>${c.duration}</small></p></button>`).join('');
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>location.hash=chapters[+b.dataset.step].id);
-document.querySelectorAll('[data-omp-stage]').forEach(link=>link.addEventListener('click',event=>{
- if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
- event.preventDefault();
- const hash='#'+link.dataset.ompStage;
- if(location.hash===hash)start();else location.hash=hash;
- $('steps').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
-}));
+
 function showMessage(text){$('message').textContent=text;$('message').hidden=!text}
 function comparison(on){$('layer').hidden=!on;if(!on){s.pause();s.removeAttribute('src');s.load();}if(typeof updateRenderView==='function')updateRenderView()}
 function src(v,name){v.poster=`assets/${name}.jpg?v=${VERSION}`;v.src=`assets/${name}.mp4?v=${VERSION}`;v.load()}
@@ -1254,7 +1248,7 @@ load();updateAgentPanel();
 
 /* Published-stage tour. Media events advance it; intentional controls hand it to the viewer. */
 (()=>{
- let enabled=true,epoch=0,expectedHash=null,hostVisible=true,stageVisible=false;
+ let enabled=true,epoch=0,expectedHash=null,requestedStage=null,hostVisible=true,stageVisible=false;
  const button=document.createElement('button');
  button.id='autoPlay';button.className='tour-toggle';button.type='button';
  $('playbackSpeed').before(button);
@@ -1272,9 +1266,19 @@ load();updateAgentPanel();
   enabled=false;expectedHash=null;cancelTransition();paint();
   if(pause){p.pause();s.pause()}
  }
+ document.querySelectorAll('[data-omp-stage]').forEach(link=>link.addEventListener('click',event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  requestedStage=link.dataset.ompStage;
+  const hash='#'+requestedStage;
+  if(location.hash===hash)syncVisibility();else location.hash=hash;
+  const steps=$('steps');
+  if(parent!==window)parent.postMessage({type:'moraworld-demo-scroll',top:scrollY+steps.getBoundingClientRect().top},'*');
+  else steps.scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
+ }));
  function syncVisibility(){
   if(!canPlay()){p.pause();s.pause()}
-  else if(enabled){if(p.ended)advance();else start()}
+  else if(enabled||requestedStage===chapterId()){requestedStage=null;if(p.ended&&enabled)advance();else start()}
  }
  async function waitReady(id,next){
   const deadline=performance.now()+15000;
