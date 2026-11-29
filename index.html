@@ -2135,8 +2135,9 @@ warmMemory.observe(q('#memory-gallery'));
  }
  frame.addEventListener('load', showDeployment);
  window.addEventListener('hashchange', showDeployment);
- document.querySelector('a[href="' + deploymentHash + '"]').addEventListener('click', event => {
-  if (location.hash !== deploymentHash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+ document.addEventListener('click', event => {
+  if (location.hash !== deploymentHash || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!(event.target instanceof Element) || !event.target.closest('a[href="' + deploymentHash + '"]')) return;
   event.preventDefault();
   showDeployment();
  });

@@ -1272,9 +1272,11 @@ load();updateAgentPanel();
   requestedStage=link.dataset.ompStage;
   const hash='#'+requestedStage;
   if(location.hash===hash)syncVisibility();else location.hash=hash;
-  const steps=$('steps');
-  if(parent!==window)parent.postMessage({type:'moraworld-demo-scroll',top:scrollY+steps.getBoundingClientRect().top},'*');
-  else steps.scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
+  requestAnimationFrame(()=>{
+   const steps=$('steps');
+   if(parent!==window)parent.postMessage({type:'moraworld-demo-scroll',top:scrollY+steps.getBoundingClientRect().top},'*');
+   else steps.scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
+  });
  }));
  function syncVisibility(){
   if(!canPlay()){p.pause();s.pause()}
