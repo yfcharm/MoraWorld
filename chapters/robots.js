@@ -1,6 +1,6 @@
 import { mediaUrl, setVideo, loadVideo } from '../media.js?v=inline-playback';
 import { inlineVideo, inlinePlayback } from '../inline-video.js';
-import {copy, records} from './robots-data.js?v=drawer-dagger-20261214';
+import {copy, records} from './robots-data.js?v=drawer-omp-20261214';
 
 const rootPath = 'assets/showcase/colleague-demos/robot/';
 const asset = file => rootPath + 'assets/' + file;
@@ -15,10 +15,15 @@ const instructions = {
   dp8: 'Close the drawer.',
   dp0: 'Put the bottle on the tray.',
 };
-function trainingLabel({task, model}) {
-  if (model === 'real') return '25 real demonstrations';
-  if (model === 'mixed') return '25 real + 25 photorealistic';
-  return task === 'dp8' ? 'OMP + DAgger' : '25 photorealistic trajectories';
+function trialDetails({task, model, duration}) {
+  const time = asTime(duration);
+  if (task === 'dp8' && model === 'sim') return time;
+  const training = {
+    real: '25 real demonstrations',
+    sim: '25 photorealistic trajectories',
+    mixed: '25 real + 25 photorealistic',
+  };
+  return training[model] + ' · ' + time;
 }
 const stages = [
   ['Align and verify', 'White-box Generation', 'alignment', '48.5s'],
@@ -322,7 +327,7 @@ function mountTrials(root){
     const group=(name,label,items)=>'<div class="rb-pick"><span>'+label+'</span><div role="group" aria-label="'+label+'">'+items.map(([v,t,on])=>'<button type="button" data-pick="'+name+'" data-value="'+v+'" aria-pressed="'+on+'">'+t+'</button>').join('')+'</div></div>';
     picker.innerHTML=group('task','Task',filmedTasks.map(id=>[id,taskNames[id],id===task]))+group('layout','Layout',layoutsFor(task).map(n=>[n,n,n===layout]))+group('trial','Trial',[1,2].map(n=>[n,n,n===trial]));
     player.querySelector('.rb-trial-label').textContent=taskNames[task]+' · Layout '+layout+' / Trial '+trial+' · '+instructions[task];
-    films.innerHTML=rows.map((r,i)=>'<figure class="'+(r.model===focus?'rb-current':'')+'"><div class="rb-camera">'+video(policies[r.model]+' · '+taskNames[task],false)+'<button class="rb-expand" type="button" data-full="'+i+'" aria-label="Fullscreen '+policies[r.model]+' recording">⛶</button></div><figcaption><strong>'+policies[r.model]+'</strong><span>'+(r.success?'✓ Success':'× Failure')+'</span></figcaption><small>'+trainingLabel(r)+' · '+asTime(r.duration)+'</small></figure>').join('');
+    films.innerHTML=rows.map((r,i)=>'<figure class="'+(r.model===focus?'rb-current':'')+'"><div class="rb-camera">'+video(policies[r.model]+' · '+taskNames[task],false)+'<button class="rb-expand" type="button" data-full="'+i+'" aria-label="Fullscreen '+policies[r.model]+' recording">⛶</button></div><figcaption><strong>'+policies[r.model]+'</strong><span>'+(r.success?'✓ Success':'× Failure')+'</span></figcaption><small>'+trialDetails(r)+'</small></figure>').join('');
     if(!reduced())films.animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'ease-out'});
     videos=[...films.querySelectorAll('video')];
     duration=Math.max(...rows.map(r=>r.duration));master=videos[rows.findIndex(r=>r.duration===duration)];range.max=duration;range.value=0;clock.textContent='0:00 / '+asTime(duration);
