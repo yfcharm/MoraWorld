@@ -4,7 +4,7 @@ import {copy, records} from './robots-data.js?v=drawer-results-20261214';
 
 const rootPath = 'assets/showcase/colleague-demos/robot/';
 const asset = file => rootPath + 'assets/' + file;
-const taskNames = {dp5: 'Fruit sorting', dp0: 'Bottle on tray', dp8: 'Close drawer'};
+const taskNames = {dp5: 'Fruit sorting', dp8: 'Close drawer', dp0: 'Bottle on tray'};
 const policies = {real: 'Real', sim: 'OMP', mixed: 'Real + OMP'};
 const models = Object.keys(policies);
 const tasks = Object.keys(taskNames);
