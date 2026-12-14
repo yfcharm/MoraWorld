@@ -19,7 +19,7 @@ const stages = [
 const stageTabs = ['Align & verify','Layout diversity','Photorealistic rendering','Back to hardware'];
 const tldr = [
   'One real demonstration becomes an aligned 3D task, diverse physics-verified layouts, and photorealistic multi-view data that transfers back to real hardware.',
-  'OMP raises success by 50 percentage points on fruit sorting and bottle placement. On drawer closing, OMP and Real + OMP each succeed in 8 of 10 trials, compared with 6 of 10 for Real.',
+  'OMP raises success by 50 percentage points on fruit sorting and bottle placement.',
   'MoRA-World rollouts track real-robot success trends across matched in-domain and out-of-domain tasks, enabling fast policy screening before hardware evaluation.',
 ];
 const evalRoot = 'assets-v22/policy-evaluation-';
@@ -243,8 +243,8 @@ function chartBars() {
 function trialMarkup(){
   return `<div class="wrap rb-module" id="real-world-results"><div class="prose rb-subhead" id="method-hardware"><p class="eyebrow">Sim to real</p><h3>Generated data. <span class="rb-nowrap">Real-world</span> evaluation.</h3></div>
   ${strip(1)}<div class="rb-results-grid">
-  <section class="rb-card rb-chart-card" aria-labelledby="rb-summary-title"><div class="rb-results-heading"><h4 id="rb-summary-title">Success on the real robot</h4><button type="button" data-results-replay aria-label="Replay chart and trial animations" title="Replay chart and trials">↻</button></div>${chartBars()}<p class="rb-results-note">Two trials per layout (L1–L5). For drawer closing, the policies trained on 25 real trajectories, 59 OMP trajectories, or 25 of each.</p></section>
-  <section class="rb-card rb-matrix-card" aria-labelledby="rb-matrix-title"><div class="rb-results-heading"><h4 id="rb-matrix-title">Results by layout</h4></div><div class="rb-matrix"></div><p class="rb-results-note rb-matrix-key"><span><b>✓</b> Success</span><span class="rb-failure-key"><b>×</b> Failure</span><span>Click a recorded trial to watch</span></p></section></div>
+  <section class="rb-card rb-chart-card" aria-labelledby="rb-summary-title"><div class="rb-results-heading"><h4 id="rb-summary-title">Success on the real robot</h4><button type="button" data-results-replay aria-label="Replay chart and trial animations" title="Replay chart and trials">↻</button></div>${chartBars()}</section>
+  <section class="rb-card rb-matrix-card" aria-labelledby="rb-matrix-title"><div class="rb-results-heading"><h4 id="rb-matrix-title">Results by layout</h4></div><div class="rb-matrix"></div><p class="rb-results-note rb-matrix-key"><span><b>✓</b> Success</span><span class="rb-failure-key"><b>×</b> Failure</span></p></section></div>
   <section class="rb-trial-player"><p class="eyebrow">Recorded trials · Top camera</p><h4>Same layout. Same architecture. Different outcomes.</h4><div class="rb-selector"></div><div class="rb-trial-label" aria-live="polite"></div><div class="rb-films"></div>
   <div class="rb-transport"><button type="button" class="rb-action" data-play-all>Play all</button><button type="button" data-reset>Replay</button><input type="range" aria-label="All three trial videos timeline in seconds" step=".05" value="0" min="0"><output></output><div class="rb-speed" role="group" aria-label="Trial playback speed">${[1,2,4].map(n=>'<button type="button" data-speed="'+n+'" aria-pressed="'+(n===4)+'">'+n+'×</button>').join('')}</div></div>
 </section>
@@ -295,7 +295,7 @@ function mountTrials(root){
   speedBox.onclick=e=>{const b=e.target.closest('[data-speed]');if(!b)return;rate=Number(b.dataset.speed);speedBox.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));videos.forEach(v=>v.playbackRate=rate);};
   const buildMatrix=()=>{
     matrix.innerHTML='<table aria-label="Real-world evaluation results by layout and trial"><thead><tr><th rowspan="2" scope="col">Layout</th>'+models.map(m=>'<th colspan="2" scope="colgroup" class="rb-policy-'+m+'"><span class="rb-matrix-policy"><i></i>'+policies[m]+'</span></th>').join('')+'</tr><tr>'+models.map(()=>'<th scope="col"><span class="mw-visually-hidden">Trial </span>1</th><th scope="col"><span class="mw-visually-hidden">Trial </span>2</th>').join('')+'</tr></thead>'+
-    tasks.map((taskId,taskIndex)=>`<tbody id="${taskId}-results"><tr class="rb-matrix-group"><th colspan="7" scope="rowgroup">${taskNames[taskId]}${filmedTasks.includes(taskId)?'':'<small>Scores only</small>'}</th></tr>`+
+    tasks.map((taskId,taskIndex)=>`<tbody id="${taskId}-results"><tr class="rb-matrix-group"><th colspan="7" scope="rowgroup">${taskNames[taskId]}</th></tr>`+
       [1,2,3,4,5].map(l=>'<tr><th scope="row">'+String(l).padStart(2,'0')+'</th>'+models.map(m=>[1,2].map(t=>{
         const r=records.find(r=>r.task===taskId&&r.model===m&&r.layout===l&&r.trial===t),result=r.success?'Success':'Failure';
         if(!r.src) return `<td><span class="rb-score rb-policy-${m}" data-success="${r.success}"><span aria-hidden="true">${r.success?'✓':'×'}</span><span class="mw-visually-hidden">${result}</span></span></td>`;

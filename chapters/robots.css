@@ -105,7 +105,6 @@
   .rb-matrix-policy i{display:none}
 }
 .rb-counts tbody th{font:600 12px Montserrat,sans-serif}
-.rb-matrix-group small{float:right;color:var(--muted);font:11px/1.5 var(--mono)}
 .rb-score{display:grid;place-items:center}
 .rb-switch{margin-block:14px}
 #back .rb-switch button{border-radius:9999px}
