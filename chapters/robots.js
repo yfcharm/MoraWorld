@@ -1,6 +1,6 @@
 import { mediaUrl, setVideo, loadVideo } from '../media.js?v=inline-playback';
 import { inlineVideo, inlinePlayback } from '../inline-video.js';
-import {copy, records} from './robots-data.js?v=drawer-results-20261214';
+import {copy, records} from './robots-data.js?v=drawer-16375-20261214';
 
 const rootPath = 'assets/showcase/colleague-demos/robot/';
 const asset = file => rootPath + 'assets/' + file;
@@ -8,6 +8,7 @@ const taskNames = {dp5: 'Fruit sorting', dp8: 'Close drawer', dp0: 'Bottle on tr
 const policies = {real: 'Real', sim: 'OMP', mixed: 'Real + OMP'};
 const models = Object.keys(policies);
 const tasks = Object.keys(taskNames);
+const layoutsFor = task => [...new Set(records.filter(r => r.task === task).map(r => r.layout))];
 const filmedTasks = tasks.filter(task => records.some(r => r.task === task && r.src));
 const training = ['25 real demonstrations', '25 photorealistic trajectories', '25 real + 25 photorealistic'];
 const stages = [
@@ -296,10 +297,10 @@ function mountTrials(root){
   const buildMatrix=()=>{
     matrix.innerHTML='<table aria-label="Real-world evaluation results by layout and trial"><thead><tr><th rowspan="2" scope="col">Layout</th>'+models.map(m=>'<th colspan="2" scope="colgroup" class="rb-policy-'+m+'"><span class="rb-matrix-policy"><i></i>'+policies[m]+'</span></th>').join('')+'</tr><tr>'+models.map(()=>'<th scope="col"><span class="mw-visually-hidden">Trial </span>1</th><th scope="col"><span class="mw-visually-hidden">Trial </span>2</th>').join('')+'</tr></thead>'+
     tasks.map((taskId,taskIndex)=>`<tbody id="${taskId}-results"><tr class="rb-matrix-group"><th colspan="7" scope="rowgroup">${taskNames[taskId]}</th></tr>`+
-      [1,2,3,4,5].map(l=>'<tr><th scope="row">'+String(l).padStart(2,'0')+'</th>'+models.map(m=>[1,2].map(t=>{
+      layoutsFor(taskId).map((l,row)=>'<tr><th scope="row">'+String(l).padStart(2,'0')+'</th>'+models.map(m=>[1,2].map(t=>{
         const r=records.find(r=>r.task===taskId&&r.model===m&&r.layout===l&&r.trial===t),result=r.success?'Success':'Failure';
         if(!r.src) return `<td><span class="rb-score rb-policy-${m}" data-success="${r.success}"><span aria-hidden="true">${r.success?'✓':'×'}</span><span class="mw-visually-hidden">${result}</span></span></td>`;
-        return '<td><button type="button" class="rb-policy-'+m+'" style="--delay:'+((taskIndex*5+l-1)*.075+models.indexOf(m)*.045+(t-1)*.035)+'s" data-trial-cell="'+taskId+'-'+l+'-'+t+'-'+m+'" data-success="'+r.success+'" aria-label="'+taskNames[taskId]+', layout '+l+', trial '+t+', '+policies[m]+', '+result+'. Watch recording." title="'+taskNames[taskId]+' · Layout '+l+' · Trial '+t+' · '+policies[m]+' · '+result+'">'+(r.success?'✓':'×')+'</button></td>';
+        return '<td><button type="button" class="rb-policy-'+m+'" style="--delay:'+((taskIndex*5+row)*.075+models.indexOf(m)*.045+(t-1)*.035)+'s" data-trial-cell="'+taskId+'-'+l+'-'+t+'-'+m+'" data-success="'+r.success+'" aria-label="'+taskNames[taskId]+', layout '+l+', trial '+t+', '+policies[m]+', '+result+'. Watch recording." title="'+taskNames[taskId]+' · Layout '+l+' · Trial '+t+' · '+policies[m]+' · '+result+'">'+(r.success?'✓':'×')+'</button></td>';
       }).join('')).join('')+'</tr>').join('')+'</tbody>').join('')+'</table>';
   };
   function select(){
@@ -308,7 +309,7 @@ function mountTrials(root){
     const rows=models.map(m=>current(m));
     const picker=player.querySelector('.rb-selector');
     const group=(name,label,items)=>'<div class="rb-pick"><span>'+label+'</span><div role="group" aria-label="'+label+'">'+items.map(([v,t,on])=>'<button type="button" data-pick="'+name+'" data-value="'+v+'" aria-pressed="'+on+'">'+t+'</button>').join('')+'</div></div>';
-    picker.innerHTML=group('task','Task',filmedTasks.map(id=>[id,taskNames[id],id===task]))+group('layout','Layout',[1,2,3,4,5].map(n=>[n,n,n===layout]))+group('trial','Trial',[1,2].map(n=>[n,n,n===trial]));
+    picker.innerHTML=group('task','Task',filmedTasks.map(id=>[id,taskNames[id],id===task]))+group('layout','Layout',layoutsFor(task).map(n=>[n,n,n===layout]))+group('trial','Trial',[1,2].map(n=>[n,n,n===trial]));
     player.querySelector('.rb-trial-label').textContent=taskNames[task]+' · Layout '+layout+' / Trial '+trial+' · '+(task==='dp5'?'Apple into the bowl. Banana onto the plate. Cherries into the basket.':'Put the bottle on the tray.');
     films.innerHTML=rows.map((r,i)=>'<figure class="'+(r.model===focus?'rb-current':'')+'"><div class="rb-camera">'+video(policies[r.model]+' · '+taskNames[task],false)+'<button class="rb-expand" type="button" data-full="'+i+'" aria-label="Fullscreen '+policies[r.model]+' recording">⛶</button></div><figcaption><strong>'+policies[r.model]+'</strong><span>'+(r.success?'✓ Success':'× Failure')+'</span></figcaption><small>'+training[i]+' · '+asTime(r.duration)+'</small></figure>').join('');
     if(!reduced())films.animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'ease-out'});
