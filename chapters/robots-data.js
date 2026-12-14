@@ -908,7 +908,38 @@ export const records = [
     "deployment_id": "dp5_pi05_mobact_sim25_real25_step2000",
     "source_sha256": "041432feb3da8aad1b326521b9ca0cb0fa8ef8d9e3b3c65a2f68332b8c876b60",
     "published_sha256": "db2cc170798341375b4466aecc91494b00e6d9d26d60db41469fe387f0fd39d0"
-  }
+  },
+  // Close drawer, L1–L5. Human scores only, two trials per layout.
+  {"task": "dp8", "model": "real", "layout": 1, "trial": 1, "success": false},
+  {"task": "dp8", "model": "real", "layout": 1, "trial": 2, "success": false},
+  {"task": "dp8", "model": "real", "layout": 2, "trial": 1, "success": true},
+  {"task": "dp8", "model": "real", "layout": 2, "trial": 2, "success": true},
+  {"task": "dp8", "model": "real", "layout": 3, "trial": 1, "success": true},
+  {"task": "dp8", "model": "real", "layout": 3, "trial": 2, "success": true},
+  {"task": "dp8", "model": "real", "layout": 4, "trial": 1, "success": true},
+  {"task": "dp8", "model": "real", "layout": 4, "trial": 2, "success": true},
+  {"task": "dp8", "model": "real", "layout": 5, "trial": 1, "success": false},
+  {"task": "dp8", "model": "real", "layout": 5, "trial": 2, "success": false},
+  {"task": "dp8", "model": "sim", "layout": 1, "trial": 1, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 1, "trial": 2, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 2, "trial": 1, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 2, "trial": 2, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 3, "trial": 1, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 3, "trial": 2, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 4, "trial": 1, "success": true},
+  {"task": "dp8", "model": "sim", "layout": 4, "trial": 2, "success": false},
+  {"task": "dp8", "model": "sim", "layout": 5, "trial": 1, "success": false},
+  {"task": "dp8", "model": "sim", "layout": 5, "trial": 2, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 1, "trial": 1, "success": false},
+  {"task": "dp8", "model": "mixed", "layout": 1, "trial": 2, "success": false},
+  {"task": "dp8", "model": "mixed", "layout": 2, "trial": 1, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 2, "trial": 2, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 3, "trial": 1, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 3, "trial": 2, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 4, "trial": 1, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 4, "trial": 2, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 5, "trial": 1, "success": true},
+  {"task": "dp8", "model": "mixed", "layout": 5, "trial": 2, "success": true}
 ];
 export const copy = {
   "method": [
@@ -927,7 +958,7 @@ export const copy = {
   ],
   "trials": [
     "Coverage drives generalization. Using the same policy architecture and 25 trajectories each across 5 layouts (2 independent trials per layout), OMP lifts real-robot success from 30% to 80% on fruit sorting and 20% to 70% on bottle-on-tray. Policies trained only on real data succeed reliably on 1–2 layouts, while OMP generalizes across nearly all five.",
-    "Real and generated data complement each other. Combining 25 real and 25 generated trajectories (Real + OMP) reaches the highest success on both tasks: 100% (10/10) on fruit sorting—closing OMP’s remaining misses on Layouts 4–5—and 80% (8/10) on bottle-on-tray, including 2/2 on Layout 3, where neither real nor OMP succeeded alone. Real data anchors hardware dynamics and contact feel; OMP supplies spatial breadth."
+    "Real and generated data complement each other. Combining 25 real and 25 generated trajectories (Real + OMP) reaches 100% (10/10) on fruit sorting and 80% (8/10) on bottle-on-tray, including 2/2 on Layout 3, where neither Real nor OMP succeeded alone. Real data anchors hardware dynamics and contact feel; OMP supplies spatial breadth."
   ],
   "evaluation": [
     "Rank alignment across tasks. Across six matched evaluations spanning 30% to 100% real-world success, simulated rates follow the ideal agreement diagonal—matching the three out-of-domain checks (30%, 50%, 80%) and staying within 10 percentage points in-domain. That consistency helps filter weaker checkpoints in simulation and focus hardware trials on top candidates.",
