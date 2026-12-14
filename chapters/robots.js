@@ -1,6 +1,6 @@
 import { mediaUrl, setVideo, loadVideo } from '../media.js?v=inline-playback';
 import { inlineVideo, inlinePlayback } from '../inline-video.js';
-import {copy, records} from './robots-data.js?v=drawer-replays-20261214';
+import {copy, records} from './robots-data.js?v=drawer-dagger-20261214';
 
 const rootPath = 'assets/showcase/colleague-demos/robot/';
 const asset = file => rootPath + 'assets/' + file;
@@ -18,7 +18,7 @@ const instructions = {
 function trainingLabel({task, model}) {
   if (model === 'real') return '25 real demonstrations';
   if (model === 'mixed') return '25 real + 25 photorealistic';
-  return (task === 'dp8' ? 59 : 25) + ' photorealistic trajectories';
+  return task === 'dp8' ? 'OMP + DAgger' : '25 photorealistic trajectories';
 }
 const stages = [
   ['Align and verify', 'White-box Generation', 'alignment', '48.5s'],
